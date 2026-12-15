@@ -1,7 +1,7 @@
 export const OWNER = 'Javier Ponz';
 export const BRAND = 'Machines Do It Better';
 export const OWNER_SITE = 'https://javierponz.technoir.cloud';
-export const REPO = 'https://github.com/ponzgpt/machines-do-it-better';
+export const REPO = 'https://github.com/javierponz/machines-do-it-better';
 // The only call to action: a plain outbound link (no embed, no script), so a visit still makes no third-party request.
 export const NEWSLETTER = 'https://machinesdoitbetter.beehiiv.com';
 // Beehiiv's own subscribe page (checked 2026-11-14: it does not prefill an email from the URL, so we link, not post).

@@ -1,5 +1,5 @@
 // The status table: the single source for every status badge on the site (layers and products).
-// Statuses are decided from evidence in the private repo ponzgpt/mdib-ops and in this repo; when the evidence
+// Statuses are decided from evidence in the private repo javierponz/mdib-ops and in this repo; when the evidence
 // is unclear the more modest one wins. Javier corrects them here, nowhere else. The words shown for each
 // status, and every name and description, live in src/i18n.ts (both languages).
 //

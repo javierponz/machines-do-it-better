@@ -6,7 +6,7 @@ Landing page for **Machines Do It Better (MDIB)**, Javier's business: a producti
 
 ## ⚠️ Conflicts with the business repo strategy — and how they are resolved
 
-The landing page was designed **without access to `ponzgpt/machines-do-it-better`** and contradicts documents already decided there. **The business repo takes precedence over this site's copy.** Resolutions for v1 (apply them without asking; Javier iterates afterwards):
+The landing page was designed **without access to `javierponz/machines-do-it-better`** and contradicts documents already decided there. **The business repo takes precedence over this site's copy.** Resolutions for v1 (apply them without asking; Javier iterates afterwards):
 
 | # | Conflict | v1 resolution |
 |---|---|---|

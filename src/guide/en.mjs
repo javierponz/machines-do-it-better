@@ -242,7 +242,7 @@ export default {
     cta: 'Tell me when it exists',
   },
   hood: [
-    'Machines Do It Better (MDIB) teaches people to set up AI agents that belong to whoever uses them: their account, their data, their model. This site is static, with no analytics or cookies, and its code and the text of this guide are in a [public repository](https://github.com/ponzgpt/machines-do-it-better).',
+    'Machines Do It Better (MDIB) teaches people to set up AI agents that belong to whoever uses them: their account, their data, their model. This site is static, with no analytics or cookies, and its code and the text of this guide are in a [public repository](https://github.com/javierponz/machines-do-it-better).',
     'MDIB is a project by Javier Ponz ([javierponz.technoir.cloud](https://javierponz.technoir.cloud)).',
     'MDIB is pre-launch and has no paying clients yet. It is not affiliated with Nous Research or any of the tools named here, and there are no affiliate links.',
   ],

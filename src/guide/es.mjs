@@ -245,7 +245,7 @@ export default {
     cta: 'Avísame cuando exista',
   },
   hood: [
-    'Machines Do It Better (MDIB) enseña a montar agentes de IA que son de quien los usa: su cuenta, sus datos, su modelo. Esta web es estática, sin analítica ni cookies, y su código y el texto de esta guía están en un [repositorio público](https://github.com/ponzgpt/machines-do-it-better).',
+    'Machines Do It Better (MDIB) enseña a montar agentes de IA que son de quien los usa: su cuenta, sus datos, su modelo. Esta web es estática, sin analítica ni cookies, y su código y el texto de esta guía están en un [repositorio público](https://github.com/javierponz/machines-do-it-better).',
     'MDIB es un proyecto de Javier Ponz ([javierponz.technoir.cloud](https://javierponz.technoir.cloud)).',
     'MDIB está en fase previa al lanzamiento y todavía no tiene clientes de pago. No está afiliado a Nous Research ni a ninguna de las herramientas citadas, y no hay enlaces de afiliado.',
   ],

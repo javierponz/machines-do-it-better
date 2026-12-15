@@ -1,5 +1,5 @@
 // Runs after the build: fails if a built page or the guide's .md shows a [PLACEHOLDER], a personal email,
-// a broken mailto, a promise operations/support-boundaries.md (ponzgpt/mdib-ops) forbids, a guarantee, or a
+// a broken mailto, a promise operations/support-boundaries.md (javierponz/mdib-ops) forbids, a guarantee, or a
 // testimonial (there are no clients yet), in either language. Since 2026-12-07 MDIB sells 1:1 sessions, so
 // "sesión", "llamada" and "diagnóstico" are allowed again.
 import { readFileSync, readdirSync } from 'node:fs';
