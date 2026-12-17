@@ -1,5 +1,6 @@
 export const OWNER = 'Javier Ponz';
 export const BRAND = 'Machines Do It Better';
+export const SITE = 'https://mdib.technoir.cloud';
 export const OWNER_SITE = 'https://javierponz.technoir.cloud';
 export const REPO = 'https://github.com/javierponz/machines-do-it-better';
 // The only call to action: a plain outbound link (no embed, no script), so a visit still makes no third-party request.

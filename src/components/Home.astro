@@ -1,6 +1,6 @@
 ---
 // The home page, modelled on the 1:1-session offer chosen on 2026-12-07: hero (problem first), the three paths,
-// why work with Javier (plus public code instead of reviews), how a session goes, the path finder, what you leave
+// the free tools (point your agent, the infra advisor, the wiki; 2026-12-17), why work with Javier (plus public code instead of reviews), how a session goes, the path finder, what you leave
 // with, the layers, who it is for, and a closing call to action; the layout adds the subscribe block.
 // Copy in src/i18n.ts, statuses in src/catalog.mjs, "from" prices in src/lib/currency.mjs.
 import { copy, pathFor, type Lang, type Who } from '../i18n';
@@ -13,6 +13,9 @@ import RoutingFigure from './RoutingFigure.astro';
 import LayersFigure from './LayersFigure.astro';
 import PathCard from './PathCard.astro';
 import PathFinder from './PathFinder.astro';
+import MobileNote from './MobileNote.astro';
+import { BRIEF } from '../routes.mjs';
+import { SITE } from '../site';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -23,6 +26,8 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
 const es = lang === 'es';
 const id = { paths: es ? 'caminos' : 'paths', how: es ? 'como-funciona' : 'how-it-works', finder: es ? 'encuentra-tu-camino' : 'find-your-path' };
 const GH = 'https://github.com/javierponz/';
+const tools = [['point', 'brief'], ['advisor', 'advisor'], ['wiki', 'wiki']] as const;
+const line = c.point.line.replace('{url}', new URL(BRIEF[lang], SITE).href);
 ---
 <section class="home-hero">
   <div class="wrap hero-grid">
@@ -58,9 +63,31 @@ const GH = 'https://github.com/javierponz/';
   </div>
 </section>
 
+<section class="sec" aria-labelledby="tools-h">
+  <div class="wrap sec-grid">
+    <p class="sec-mark"><span class="no">02</span><span>{h.toolsLabel}</span></p>
+    <div class="sec-body">
+      <h2 class="h2" id="tools-h">{h.toolsH2}</h2>
+      <p class="lede">{h.toolsIntro}</p>
+      <ul class="tools">
+        {tools.map(([page, item]) => (
+          <li>
+            <Badge id={item} lang={lang} />
+            <h3 class="h3"><a href={pathFor(lang, page)}>{h.tools[page].title}</a></h3>
+            <p>{h.tools[page].text}</p>
+            {page === 'point' && <code class="tool-line">{line}</code>}
+            <a class="quiet" href={pathFor(lang, page)}>{h.tools[page].cta} <span aria-hidden="true">→</span></a>
+          </li>
+        ))}
+      </ul>
+      <MobileNote lang={lang} />
+    </div>
+  </div>
+</section>
+
 <section class="sec" aria-labelledby="why-h">
   <div class="wrap sec-grid">
-    <p class="sec-mark"><span class="no">02</span><span>{h.whyLabel}</span></p>
+    <p class="sec-mark"><span class="no">03</span><span>{h.whyLabel}</span></p>
     <div class="sec-body">
       <h2 class="h2" id="why-h">{h.whyH2}</h2>
       <p class="lede">{h.whyIntro}</p>
@@ -82,7 +109,7 @@ const GH = 'https://github.com/javierponz/';
 
 <section class="sec" id={id.how} aria-labelledby="how-h">
   <div class="wrap sec-grid">
-    <p class="sec-mark"><span class="no">03</span><span>{h.howLabel}</span></p>
+    <p class="sec-mark"><span class="no">04</span><span>{h.howLabel}</span></p>
     <div class="sec-body">
       <h2 class="h2" id="how-h">{h.howH2}</h2>
       <p class="lede">{h.howIntro}</p>
@@ -105,7 +132,7 @@ const GH = 'https://github.com/javierponz/';
 
 <section class="sec" id={id.finder} aria-labelledby="finder-h">
   <div class="wrap sec-grid">
-    <p class="sec-mark"><span class="no">04</span><span>{h.finderLabel}</span></p>
+    <p class="sec-mark"><span class="no">05</span><span>{h.finderLabel}</span></p>
     <div class="sec-body">
       <h2 class="h2" id="finder-h">{h.finderH2}</h2>
       <p class="lede">{h.finderIntro}</p>
@@ -116,7 +143,7 @@ const GH = 'https://github.com/javierponz/';
 
 <section class="sec" aria-labelledby="get-h">
   <div class="wrap sec-grid">
-    <p class="sec-mark"><span class="no">05</span><span>{h.getLabel}</span></p>
+    <p class="sec-mark"><span class="no">06</span><span>{h.getLabel}</span></p>
     <div class="sec-body">
       <h2 class="h2" id="get-h">{h.getH2}</h2>
       <ol class="get">
@@ -140,7 +167,7 @@ const GH = 'https://github.com/javierponz/';
 
 <section class="sec" aria-labelledby="inside-h">
   <div class="wrap sec-grid">
-    <p class="sec-mark"><span class="no">06</span><span>{h.insideLabel}</span></p>
+    <p class="sec-mark"><span class="no">07</span><span>{h.insideLabel}</span></p>
     <div class="sec-body">
       <h2 class="h2" id="inside-h">{h.insideH2}</h2>
       <p class="lede">{h.insideText}</p>
@@ -162,7 +189,7 @@ const GH = 'https://github.com/javierponz/';
 
 <section class="sec" aria-labelledby="fit-h">
   <div class="wrap sec-grid">
-    <p class="sec-mark"><span class="no">07</span><span>{h.fitLabel}</span></p>
+    <p class="sec-mark"><span class="no">08</span><span>{h.fitLabel}</span></p>
     <div class="sec-body">
       <h2 class="h2" id="fit-h">{h.fitH2}</h2>
       <div class="fit">
@@ -222,6 +249,12 @@ const GH = 'https://github.com/javierponz/';
 .layer-d{font-size:15.5px;color:var(--ink-2)}
 
 .paths{margin-top:32px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
+.tools{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.tools li{border:1px solid var(--hair);padding:20px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.tools .h3 a{text-decoration:none}
+.tools p{margin:0;font-size:16px;color:var(--ink-2)}
+.tool-line{font-size:13.5px;line-height:1.5;padding:8px 10px;display:block}
+.tools .quiet{margin-top:auto}
 .free-line{margin:24px 0 0;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;font-size:16px;color:var(--ink-2)}
 
 .why{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;border-top:1px solid var(--hair)}
@@ -245,7 +278,7 @@ const GH = 'https://github.com/javierponz/';
 .end .h2{max-width:20ch}
 .end p{margin:0;font-size:17px;max-width:640px}
 
-@media (max-width:1100px){.paths{grid-template-columns:1fr;max-width:620px}}
+@media (max-width:1100px){.paths,.tools{grid-template-columns:1fr;max-width:620px}}
 @media (max-width:1000px){
   .hero-grid{grid-template-columns:1fr}
   .get li{grid-template-columns:1fr}

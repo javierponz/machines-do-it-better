@@ -1,0 +1,7 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Wiki from '../../components/Wiki.astro';
+import { copy } from '../../i18n';
+const c = copy.es;
+---
+<Layout lang="es" page="wiki" title={c.wiki.title} description={c.wiki.description}><Wiki lang="es" /></Layout>

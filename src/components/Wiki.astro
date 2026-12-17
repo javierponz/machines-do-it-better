@@ -1,0 +1,79 @@
+---
+// /wiki/ and /en/wiki/: the index, and one entry when `slug` is set. Entries are data (src/wiki/entries/), each with
+// a checked date and sources taken from the guide's list; the content check fails an entry without them.
+import { copy, pathFor, type Lang } from '../i18n';
+import { wikiPath } from '../routes.mjs';
+import { entries } from '../wiki/index.mjs';
+import { guides, sourceOf, dateLabel, inline } from '../guide/render.mjs';
+import Badge from './Badge.astro';
+interface Props { lang: Lang; slug?: string }
+const { lang, slug } = Astro.props;
+const c = copy[lang];
+const w = c.wiki;
+const g = guides[lang];
+const e = slug ? entries.find((x) => x.slug === slug)! : null;
+---
+{e ? (
+  <article>
+    <section class="hero">
+      <div class="wrap hero-in">
+        <p class="eyebrow"><a href={pathFor(lang, 'wiki')}>{w.eyebrow}</a> · {w.checked} <time datetime={e.checked}>{dateLabel(lang, e.checked)}</time></p>
+        <h1 class="h1 entry-h">{e[lang].title}</h1>
+        <p class="sub">{e[lang].summary}</p>
+      </div>
+    </section>
+    <section class="sec">
+      <div class="wrap sec-grid">
+        <p class="sec-mark"><span class="no">§</span><span>{w.eyebrow}</span></p>
+        <div class="sec-body">
+          <div class="entry">{e[lang].body.map((p: string) => <p set:html={inline(p, g)} />)}</div>
+          <p class="label src-h">{w.sources}</p>
+          <ul class="srcs">{e.sources.map((id: string) => { const s = sourceOf(g, id)!; return <li><a href={s.url} target="_blank" rel="noopener">{s.label} <span aria-hidden="true">↗</span><span class="sr-only"> {c.newTab}</span></a> · {dateLabel(lang, e.checked)}</li>; })}</ul>
+          <p><a class="quiet" href={pathFor(lang, 'wiki')}><span aria-hidden="true">←</span> {w.back}</a></p>
+        </div>
+      </div>
+    </section>
+  </article>
+) : (
+  <>
+    <section class="hero">
+      <div class="wrap hero-in">
+        <p class="eyebrow">{w.eyebrow} <Badge id="wiki" lang={lang} /></p>
+        <h1 class="h1">{w.h1}</h1>
+        <p class="sub">{w.lede}</p>
+      </div>
+    </section>
+    <section class="sec" aria-label={w.eyebrow}>
+      <div class="wrap sec-grid">
+        <p class="sec-mark"><span class="no">01</span><span>{w.eyebrow}</span></p>
+        <div class="sec-body">
+          <ol class="entries">
+            {entries.map((x) => (
+              <li>
+                <time class="mono-line" datetime={x.checked}>{dateLabel(lang, x.checked)}</time>
+                <div><h2 class="h3"><a href={wikiPath(lang, x.slug)}>{x[lang].title}</a></h2><p>{x[lang].summary}</p></div>
+              </li>
+            ))}
+          </ol>
+          <p class="note">{w.seed}</p>
+        </div>
+      </div>
+    </section>
+  </>
+)}
+<style>
+.hero .eyebrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.entry-h{font-size:clamp(32px,4.2vw,56px)}
+.entries{list-style:none;margin:0;padding:0;border-top:1px solid var(--hair)}
+.entries li{display:grid;grid-template-columns:180px minmax(0,1fr);gap:6px 24px;padding:18px 0;border-bottom:1px solid var(--line)}
+.entries .mono-line{padding-top:4px}
+.entries a{text-decoration:none}
+.entries a:hover{text-decoration:underline}
+.entries p{margin:6px 0 0;font-size:16px;color:var(--ink-2);max-width:680px}
+.entry{display:flex;flex-direction:column;gap:14px;max-width:700px}
+.entry p{margin:0;font-size:18px;line-height:1.65}
+.src-h{margin-top:32px}
+.srcs{margin:8px 0 24px;padding:0;list-style:none;font-size:15px}
+.note{margin:16px 0 0;font-size:14.5px;color:var(--muted);max-width:720px}
+@media (max-width:600px){.entries li{grid-template-columns:1fr}}
+</style>

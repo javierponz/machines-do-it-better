@@ -1,0 +1,7 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PointAgent from '../../components/PointAgent.astro';
+import { copy } from '../../i18n';
+const c = copy.en;
+---
+<Layout lang="en" page="point" title={c.point.title} description={c.point.description}><PointAgent lang="en" /></Layout>

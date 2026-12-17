@@ -1,0 +1,138 @@
+---
+// /donde-vive/, /en/where-it-lives/: where an agent can live, by four questions (src/lib/advisor.mjs). The page is
+// complete without JS: the short rule and the four sheets are plain HTML; the script only highlights a sheet.
+// Every price is one the guide cites (the content check enforces it), with the guide's sources and date.
+import { copy, pathFor, type Lang } from '../i18n';
+import { PLACES, QUESTIONS, SOURCES, PATH } from '../lib/advisor.mjs';
+import { guides, sourceOf, dateLabel, inline } from '../guide/render.mjs';
+import Badge from './Badge.astro';
+import MobileNote from './MobileNote.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = copy[lang];
+const a = c.advisor;
+const g = guides[lang];
+const names = Object.fromEntries(PLACES.map((p) => [p, a.places[p].name]));
+const pad = (i: number) => String(i + 1).padStart(2, '0');
+const paths = `${pathFor(lang, 'home')}#${lang === 'es' ? 'caminos' : 'paths'}`;
+---
+<section class="hero">
+  <div class="wrap hero-in">
+    <p class="eyebrow">{a.eyebrow} <Badge id="advisor" lang={lang} /></p>
+    <h1 class="h1">{a.h1}</h1>
+    <p class="sub">{a.lede}</p>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="ask-h">
+  <div class="wrap sec-grid">
+    <p class="sec-mark"><span class="no">01</span><span>{a.formLabel}</span></p>
+    <div class="sec-body">
+      <h2 class="h2" id="ask-h">{a.formLabel}.</h2>
+      <p class="lede">{a.intro}</p>
+      <form class="advisor" data-advisor data-names={JSON.stringify(names)}>
+        {QUESTIONS.map((q, i) => (
+          <fieldset>
+            <legend><span class="acc">{pad(i)}</span> {a.questions[q.id].q}</legend>
+            {Object.keys(q.answers).map((ans) => (
+              <label><input type="radio" name={q.id} value={ans} /> <span>{a.questions[q.id].answers[ans]}</span></label>
+            ))}
+          </fieldset>
+        ))}
+        <div class="advisor-out" aria-live="polite">
+          <p class="advisor-result" hidden><span class="label">{a.result}</span> <strong data-result></strong> <a data-go href="#">{a.see} <span aria-hidden="true">↓</span></a></p>
+          <button type="reset" class="btn btn-ghost" hidden data-reset>{a.reset}</button>
+        </div>
+      </form>
+      <h3 class="h3 rule-h">{a.ruleH2}</h3>
+      <ol class="rules">{a.rules.map((r) => <li>{r}</li>)}</ol>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="places-h">
+  <div class="wrap sec-grid">
+    <p class="sec-mark"><span class="no">02</span><span>{a.eyebrow}</span></p>
+    <div class="sec-body">
+      <h2 class="h2" id="places-h">{a.placesH2}</h2>
+      <div class="places">
+        {PLACES.map((p, i) => {
+          const pl = a.places[p];
+          return (
+            <article class="place" id={`place-${p}`}>
+              <p class="label"><span class="acc">{pad(i)}</span></p>
+              <h3 class="h3">{pl.name}</h3>
+              <dl>
+                <div><dt>{a.keys.suits}</dt><dd>{pl.suits}</dd></div>
+                <div><dt>{a.keys.cost}</dt><dd>{pl.cost}</dd></div>
+                <div><dt>{a.keys.privacy}</dt><dd>{pl.privacy}</dd></div>
+                <div><dt>{a.keys.upkeep}</dt><dd set:html={inline(pl.upkeep, g)} /></div>
+                <div><dt>{a.keys.catch}</dt><dd>{pl.catch}</dd></div>
+              </dl>
+              <p class="place-src">{a.sources.replace('{date}', dateLabel(lang, g.checked))}: {SOURCES[p].map((id, j) => { const s = sourceOf(g, id)!; return <>{j > 0 && ' · '}<a href={s.url} target="_blank" rel="noopener">{s.label}<span class="sr-only"> {c.newTab}</span></a></>; })}</p>
+              <p class="place-path"><a class="quiet" href={`${pathFor(lang, 'home')}#path-${PATH[p as keyof typeof PATH]}`}>{a.withMe}: {c.products.items[PATH[p as keyof typeof PATH]].title} <span aria-hidden="true">→</span></a></p>
+            </article>
+          );
+        })}
+      </div>
+      <MobileNote lang={lang} />
+      <p class="mine">{a.mine}</p>
+      <div class="row">
+        <a class="btn btn-ink" href={paths}>{c.home.endPaths} <span aria-hidden="true">→</span></a>
+        <a class="quiet" href={pathFor(lang, 'guide')}>{c.home.freeCta} <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { advise, QUESTIONS } from '../lib/advisor.mjs';
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-advisor]')) {
+    const names = JSON.parse(form.dataset.names!);
+    const out = form.querySelector<HTMLElement>('.advisor-result')!;
+    const reset = form.querySelector<HTMLElement>('[data-reset]')!;
+    const mark = (id?: string) => document.querySelectorAll<HTMLElement>('.place').forEach((el) => el.toggleAttribute('data-pick', el.id === `place-${id}`));
+    form.addEventListener('change', () => {
+      const answers = Object.fromEntries(new FormData(form) as any) as Record<string, string>;
+      reset.hidden = Object.keys(answers).length === 0;
+      if (QUESTIONS.some((q) => !answers[q.id])) { out.hidden = true; mark(); return; }
+      const place = advise(answers);
+      out.querySelector('[data-result]')!.textContent = names[place];
+      out.querySelector<HTMLAnchorElement>('[data-go]')!.href = `#place-${place}`;
+      out.hidden = false;
+      mark(place);
+    });
+    form.addEventListener('submit', (e) => e.preventDefault());
+    form.addEventListener('reset', () => { out.hidden = true; reset.hidden = true; mark(); });
+  }
+</script>
+
+<style>
+.acc{color:var(--accent)}
+.hero .eyebrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.advisor{margin-top:28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.advisor fieldset{margin:0;padding:18px 18px 20px;border:1px solid var(--hair);display:flex;flex-direction:column;gap:10px;min-width:0}
+.advisor legend{padding:0 6px;margin-left:-6px;font-family:var(--display);font-weight:650;font-size:18px}
+.advisor legend .acc{font-family:var(--mono);font-size:13px;font-weight:500}
+.advisor label{display:flex;gap:10px;align-items:flex-start;font-size:15.5px;line-height:1.4;cursor:pointer;min-height:32px}
+.advisor input{margin:3px 0 0;accent-color:var(--accent);width:16px;height:16px;flex:none}
+.advisor-out{grid-column:1 / -1;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.advisor-result{margin:0;padding:14px 0 14px 18px;border-left:3px solid var(--accent);font-size:18px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.advisor-result[hidden],.advisor button[hidden]{display:none}
+.advisor-result strong{font-family:var(--display);font-size:22px}
+.rule-h{margin-top:48px}
+.rules{margin:16px 0 0;padding:0 0 0 22px;display:flex;flex-direction:column;gap:8px;font-size:17px;max-width:720px}
+.rules li::marker{font-family:var(--mono);color:var(--accent)}
+.places{margin-top:32px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.place{border:1px solid var(--hair);padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.place[data-pick]{border-width:2px;border-color:var(--accent);padding:19px 21px}
+.place dl{margin:4px 0 0;border-top:1px solid var(--hair)}
+.place dl div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.place dt{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);padding-top:3px}
+.place dd{margin:0;font-size:15px;line-height:1.5}
+.place-src{margin:0;font-size:13.5px;color:var(--muted)}
+.place-path{margin:auto 0 0}
+.mine{margin:28px 0 20px;font-size:17px;max-width:720px}
+@media (max-width:900px){.advisor,.places{grid-template-columns:1fr}}
+@media (max-width:600px){.place dl div{grid-template-columns:1fr;gap:2px}}
+</style>

@@ -19,10 +19,13 @@ interface Props {
   title: string;
   description: string;
   noindex?: boolean;
+  /** Pages below a section (wiki entries): their own path per language. */
+  paths?: Record<Lang, string>;
 }
-const { lang, page, title, description, noindex = false } = Astro.props;
+const { lang, page, title, description, noindex = false, paths } = Astro.props;
 const c = copy[lang];
-const canonical = new URL(pathFor(lang, page), Astro.site);
+const at = (l: Lang) => paths?.[l] ?? pathFor(l, page);
+const canonical = new URL(at(lang), Astro.site);
 const ogImage = new URL(c.og, Astro.site);
 // The subscribe block closes every page, except the newsletter page (it is that page) and the 404.
 const endBlock = !noindex && page !== 'newsletter';
@@ -37,8 +40,8 @@ const endBlock = !noindex && page !== 'newsletter';
 {noindex ? <meta name="robots" content="noindex"> : (
   <>
     <link rel="canonical" href={canonical}>
-    {LANGS.map((l) => <link rel="alternate" hreflang={l} href={new URL(pathFor(l, page), Astro.site)}>)}
-    <link rel="alternate" hreflang="x-default" href={new URL(pathFor('es', page), Astro.site)}>
+    {LANGS.map((l) => <link rel="alternate" hreflang={l} href={new URL(at(l), Astro.site)}>)}
+    <link rel="alternate" hreflang="x-default" href={new URL(at('es'), Astro.site)}>
   </>
 )}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -74,7 +77,7 @@ const endBlock = !noindex && page !== 'newsletter';
     </nav>
     <nav class="lang" aria-label={c.nav.lang}>
       {LANGS.map((l) => (
-        <a href={pathFor(l, page)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>{l.toUpperCase()}</a>
+        <a href={at(l)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>{l.toUpperCase()}</a>
       ))}
     </nav>
   </div>
@@ -90,7 +93,7 @@ const endBlock = !noindex && page !== 'newsletter';
   <div class="wrap foot">
     <p class="byline">{c.footer.byline} <a href={OWNER_SITE} target="_blank" rel="noopener">{OWNER}<span class="sr-only"> {c.newTab}</span></a>.</p>
     <nav class="links" aria-label={c.footer.nav}>
-      {c.nav.items.map(([key, label]) => <a href={pathFor(lang, key)}>{label}</a>)}
+      {[...c.nav.items, ...c.nav.more].map(([key, label]) => <a href={pathFor(lang, key)}>{label}</a>)}
       <a href={pathFor(lang, 'legal')}>{c.footer.legal}</a>
     </nav>
     <p class="meta">© 2026 {BRAND} · {c.footer.doc}</p>

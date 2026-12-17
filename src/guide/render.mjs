@@ -33,6 +33,10 @@ export const editionLabel = (g) =>
   new Intl.DateTimeFormat(g.lang === 'es' ? 'es-ES' : 'en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
     .format(new Date(`${g.edition}-01T00:00:00Z`));
 
+/** A checked date (YYYY-MM-DD) as words: «13 de noviembre de 2026», "13 November 2026". */
+export const dateLabel = (lang, iso) => new Intl.DateTimeFormat(lang === 'es' ? 'es-ES' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  .format(new Date(`${iso}T00:00:00Z`));
+
 /** Replaces {steps}, {tools}, {reading}, {handsOn} and {edition} with the computed values. */
 export function fill(s, g) {
   const f = facts(g);

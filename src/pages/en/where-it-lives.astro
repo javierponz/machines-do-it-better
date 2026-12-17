@@ -1,0 +1,7 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Advisor from '../../components/Advisor.astro';
+import { copy } from '../../i18n';
+const c = copy.en;
+---
+<Layout lang="en" page="advisor" title={c.advisor.title} description={c.advisor.description}><Advisor lang="en" /></Layout>

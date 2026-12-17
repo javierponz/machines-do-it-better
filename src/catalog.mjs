@@ -59,6 +59,17 @@ export const steps = [
     evidence: 'Javier, positioning grill 2026-11-14: "support is handled by an agent first" selected as true today' },
 ];
 
+/**
+ * The free tools around the guide (2026-12-17): the infra advisor, the brief a visitor's own agent reads, and the
+ * wiki. The wiki is "building" while it holds only entries seeded from the guide; regular updates are intent.
+ * @type {{ id: 'advisor' | 'brief' | 'wiki', status: Status, evidence: string }[]}
+ */
+export const tools = [
+  { id: 'advisor', status: 'available', evidence: 'this repo src/lib/advisor.mjs (tested), src/components/Advisor.astro; facts from src/guide/ step 2' },
+  { id: 'brief', status: 'available', evidence: 'this repo src/lib/brief.mjs, built /agente.md and /agent.md; scripts/check-content.mjs briefProblems' },
+  { id: 'wiki', status: 'building', evidence: 'this repo src/wiki/entries/ (seeded only from src/guide/ facts, 2026-12-17); no update routine exists yet' },
+];
+
 /** Problems that must stop the build: selling anything while the site has no business email or postal address. */
 export function sellingGuard(items, { email, address }) {
   const selling = items.filter((p) => p.stripeLink !== null);

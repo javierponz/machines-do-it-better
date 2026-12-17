@@ -1,0 +1,20 @@
+---
+// The official Hermes Agent phone app (src/lib/advisor.mjs MOBILE): a dated, cited fact, never an affiliation.
+import { copy, type Lang } from '../i18n';
+import { MOBILE } from '../lib/advisor.mjs';
+import { dateLabel } from '../guide/render.mjs';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = copy[lang];
+---
+<aside class="mobile" aria-label={c.mobile.short}>
+  <p class="label">{c.mobile.short}</p>
+  <p>{c.mobile.fact}</p>
+  <p class="mobile-src">{c.mobile.sources}: {MOBILE.sources.map((s, i) => <>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noopener">{s.label}<span class="sr-only"> {c.newTab}</span></a></>)} ({dateLabel(lang, MOBILE.date)}). {c.mobile.note}</p>
+</aside>
+<style>
+.mobile{margin-top:32px;padding:18px 20px;border:1px solid var(--hair);border-left:3px solid var(--accent);display:flex;flex-direction:column;gap:8px;max-width:760px}
+.mobile p{margin:0;font-size:16px}
+.mobile .label{font-size:12px}
+.mobile .mobile-src{font-size:14px;color:var(--muted)}
+</style>
