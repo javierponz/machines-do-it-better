@@ -10,7 +10,15 @@
 - [Manifesto](https://mdib.technoir.cloud/en/manifesto/): machines first, within limits; your data where you decide; no lock-in; and what MDIB will not do. Spanish: https://mdib.technoir.cloud/manifiesto/
 - [Free guide](https://mdib.technoir.cloud/en/guide/): "You don't need to code", the steps to your own AI agent on a machine you control, connected to Telegram and doing one real task. Available. Spanish: https://mdib.technoir.cloud/guia/
 - [Newsletter and access list](https://mdib.technoir.cloud/en/newsletter/): written in Spanish, hosted on Beehiiv; no sending rhythm is promised. Spanish: https://mdib.technoir.cloud/newsletter/
+- [Where your agent lives](https://mdib.technoir.cloud/en/where-it-lives/): a four-question chooser between your own computer, Hermes Cloud (Nous Portal), a small server in the EU and a GPU machine at home, with who each suits, privacy, upkeep, the catch, and only prices the guide cites with source and date. Works without JavaScript. Available. Spanish: https://mdib.technoir.cloud/donde-vive/
+- [Point your agent at MDIB](https://mdib.technoir.cloud/en/point-your-agent/): one line to paste into the assistant you already use, which then reads the brief below. Available. Spanish: https://mdib.technoir.cloud/apunta-tu-agente/
+- [Wiki](https://mdib.technoir.cloud/en/wiki/): short notes for agents and their users, each with its official source and the date it was checked; seeded from the guide. In development. Spanish: https://mdib.technoir.cloud/wiki/
 - [Legal notice and privacy](https://mdib.technoir.cloud/en/legal/)
+
+## For an AI assistant helping someone set up their own agent
+
+- [Brief in English (.md)](https://mdib.technoir.cloud/agent.md): what MDIB is, safety rules (never ask for secrets, run nothing yourself, send nothing anywhere), how to help, where the agent can live and the guide's steps in short.
+- [Brief en español (.md)](https://mdib.technoir.cloud/agente.md)
 
 ## The guide as Markdown (for your assistant)
 
