@@ -6,7 +6,7 @@ export const FROM = {
   launch: { USD: 299, EUR: 279, GBP: 239 },
   custom: { USD: 600, EUR: 560, GBP: 480 },
 };
-export const CURRENCIES = /** @type {const} */ (['USD', 'EUR', 'GBP']);
+const CURRENCIES = /** @type {const} */ (['USD', 'EUR', 'GBP']);
 
 const GBP_ZONES = ['Europe/London', 'Europe/Belfast', 'Europe/Guernsey', 'Europe/Jersey', 'Europe/Isle_of_Man', 'Europe/Gibraltar'];
 const EUR_ZONES = ['Europe/Madrid', 'Atlantic/Canary', 'Africa/Ceuta', 'Europe/Lisbon', 'Atlantic/Madeira', 'Atlantic/Azores',

@@ -1,18 +1,24 @@
 ---
 // /apunta-tu-agente/, /en/point-your-agent/: one line a visitor pastes into the assistant they already use, which
-// then reads the brief at /agente.md or /agent.md (src/lib/brief.mjs). The copy button is a progressive enhancement:
-// without JS the line is plain, selectable text.
+// then reads the brief at /agente.md or /agent.md (src/lib/brief.mjs). The copy button is a progressive enhancement
+// (src/lib/copy.mjs): without JS the line is plain, selectable text. Then the phone app: what to do once you have it.
 import { copy, pathFor, type Lang } from '../i18n';
 import { BRIEF } from '../routes.mjs';
-import { SITE } from '../site';
+import { MOBILE } from '../lib/advisor.mjs';
 import Badge from './Badge.astro';
 import MobileNote from './MobileNote.astro';
+import AgentLine from './AgentLine.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const c = copy[lang];
 const pt = c.point;
-const url = new URL(BRIEF[lang], SITE).href;
-const line = pt.line.replace('{url}', url);
+const app = c.mobile.app;
+const src = (id: string) => MOBILE.sources.find((s) => s.id === id)!;
+const stepLinks: [string, string, boolean][][] = [
+  [[pathFor(lang, 'advisor'), app.advisor, false], [pathFor(lang, 'guide'), app.guide, false]],
+  [[src('hermes-mobile').url, app.mobileDocs, true], [src('hermes-docs').url, app.docs, true]],
+  [],
+];
 ---
 <section class="hero">
   <div class="wrap hero-in">
@@ -22,7 +28,7 @@ const line = pt.line.replace('{url}', url);
     <figure class="line">
       <figcaption class="label">{pt.lineLabel}</figcaption>
       <div class="line-box">
-        <code id="agent-line">{line}</code>
+        <AgentLine lang={lang} id="agent-line" />
         <button type="button" class="btn btn-ink" hidden data-copy="agent-line" data-done={pt.copied}>{pt.copy}</button>
       </div>
     </figure>
@@ -50,42 +56,56 @@ const line = pt.line.replace('{url}', url);
   </div>
 </section>
 
-<section class="sec" aria-labelledby="phone-h">
+<section class="sec" id="app" aria-labelledby="app-h">
   <div class="wrap sec-grid">
-    <p class="sec-mark"><span class="no">03</span><span>{c.advisor.phoneK}</span></p>
+    <p class="sec-mark"><span class="no">03</span><span>{app.label}</span></p>
     <div class="sec-body">
-      <h2 class="h2" id="phone-h">{pt.phoneH2}</h2>
+      <h2 class="h2" id="app-h">{app.h2}</h2>
+      <p class="lede">{app.intro}</p>
+      <ol class="app-steps">
+        {app.steps.map(([title, text], i) => (
+          <li>
+            <span class="n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h3 class="h3">{title}</h3>
+              <p>{text}</p>
+              {stepLinks[i].length > 0 && (
+                <p class="app-links">{stepLinks[i].map(([href, label, out], j) => <>{j > 0 && ' · '}{out
+                  ? <a href={href} target="_blank" rel="noopener">{label} <span aria-hidden="true">↗</span><span class="sr-only"> {c.newTab}</span></a>
+                  : <a href={href}>{label} <span aria-hidden="true">→</span></a>}</>)}</p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
       <MobileNote lang={lang} />
-      <div class="row cta">
-        <a class="btn btn-ink" href={pathFor(lang, 'advisor')}>{c.home.tools.advisor.title} <span aria-hidden="true">→</span></a>
-        <a class="quiet" href={pathFor(lang, 'guide')}>{c.home.freeCta} <span aria-hidden="true">→</span></a>
-      </div>
     </div>
   </div>
 </section>
 
 <script>
-  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
-    if (!navigator.clipboard) continue;
-    const label = btn.textContent;
-    btn.hidden = false;
-    btn.addEventListener('click', async () => {
-      await navigator.clipboard.writeText(document.getElementById(btn.dataset.copy!)!.textContent!.trim());
-      btn.textContent = btn.dataset.done!;
-      setTimeout(() => { btn.textContent = label; }, 2000);
-    });
-  }
+  import { armCopyButtons } from '../lib/copy.mjs';
+  armCopyButtons(document, navigator.clipboard);
 </script>
 
 <style>
 .hero .eyebrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .line{margin:8px 0 0;width:100%;max-width:820px;display:flex;flex-direction:column;gap:8px}
 .line-box{display:flex;gap:12px;align-items:stretch;border:2px solid var(--ink);padding:10px 10px 10px 18px;background:var(--paper)}
-.line-box code{flex:1;align-self:center;background:none;border:0;padding:0;font-size:clamp(15px,1.6vw,18px);line-height:1.5;user-select:all}
+.line-box :global(.agent-line){flex:1;align-self:center;background:none;border:0;padding:0;font-size:clamp(15px,1.6vw,18px);user-select:all}
 .line-box .btn[hidden]{display:none}
 .list{margin:20px 0 0;padding:0 0 0 22px;display:flex;flex-direction:column;gap:10px;font-size:17px;max-width:720px}
 .list li::marker{font-family:var(--mono);color:var(--accent)}
 .safe li::marker{content:'✓  '}
-.cta{margin-top:32px}
-@media (max-width:600px){.line-box{flex-direction:column;padding:14px}.line-box .btn{width:100%}.cta > .btn{flex:1 1 100%}}
+.app-steps{list-style:none;margin:28px 0 0;padding:0;border-top:1px solid var(--hair);max-width:760px}
+.app-steps li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px 16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.app-steps .n{font-family:var(--mono);font-size:13px;color:var(--accent);padding-top:4px}
+.app-steps p{margin:6px 0 0;font-size:16.5px;color:var(--ink-2)}
+.app-steps .app-links{font-size:15px}
+@media (max-width:600px){
+  .line-box{flex-direction:column;padding:14px 12px}
+  .line-box :global(.agent-line){font-size:13.5px;align-self:stretch}
+  .line-box .btn{width:100%}
+  .app-steps li{grid-template-columns:32px minmax(0,1fr)}
+}
 </style>

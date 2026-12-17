@@ -1,49 +1,34 @@
 ---
-// Three questions → one path (src/lib/finder.mjs). Plain radios: without JS the form simply does nothing and the
-// "just show me pricing" link still works. Nothing is stored or sent; the form has no action.
-import { copy, type Lang } from '../i18n';
+// Three questions → one path (src/lib/finder.mjs). Plain radios; every combination's result is in the page and
+// CSS shows the one that matches (src/lib/quiz.mjs, rules in the page head), so it works without JavaScript.
+// Nothing is stored or sent: there is no form, only radios. The result links on to the advisor (where the agent lives).
+import { copy, pathFor, type Lang } from '../i18n';
+import { outcomes } from '../lib/finder.mjs';
+import { finderInput } from '../lib/quiz.mjs';
 interface Props { lang: Lang; pathsId: string }
 const { lang, pathsId } = Astro.props;
 const h = copy[lang].home;
-const titles = Object.fromEntries(['strategy', 'launch', 'custom'].map((id) => [id, copy[lang].products.items[id].title]));
+const title = (id: string) => copy[lang].products.items[id].title;
 ---
-<form class="finder" data-finder data-titles={JSON.stringify(titles)}>
+<div class="finder" role="group" aria-labelledby="finder-h">
   {h.questions.map((q, i) => (
     <fieldset>
       <legend><span class="acc">{String(i + 1).padStart(2, '0')}</span> {q.q}</legend>
       {q.options.map(([label, path]) => (
-        <label><input type="radio" name={`q${i}`} value={path} /> <span>{label}</span></label>
+        <label><input type="radio" name={`q${i}`} value={path} id={finderInput(i, path)} /> <span>{label}</span></label>
       ))}
     </fieldset>
   ))}
   <div class="finder-out" aria-live="polite">
-    <p class="finder-result" hidden><span class="label">{h.finderResult}</span> <strong data-result></strong> <a data-go href={`#${pathsId}`}>{h.finderGo} <span aria-hidden="true">↑</span></a></p>
+    {outcomes().map((o) => (
+      <p class="finder-result" data-combo={o.key} data-path={o.path}><span class="label">{h.finderResult}</span> <strong>{title(o.path)}</strong> <a href={`#path-${o.path}`}>{h.finderGo} <span aria-hidden="true">↑</span></a></p>
+    ))}
     <div class="row">
-      <button type="reset" class="btn btn-ghost" hidden data-reset>{h.finderReset}</button>
+      <a class="quiet" href={pathFor(lang, 'advisor')}>{h.finderNext} <span aria-hidden="true">→</span></a>
       <a class="quiet" href={`#${pathsId}`}>{h.finderSkip} <span aria-hidden="true">↑</span></a>
     </div>
   </div>
-</form>
-
-<script>
-  import { recommend } from '../lib/finder.mjs';
-  for (const form of document.querySelectorAll<HTMLFormElement>('[data-finder]')) {
-    const titles = JSON.parse(form.dataset.titles!);
-    const out = form.querySelector<HTMLElement>('.finder-result')!;
-    const reset = form.querySelector<HTMLElement>('[data-reset]')!;
-    form.addEventListener('change', () => {
-      const answers = [...form.querySelectorAll<HTMLInputElement>('input:checked')].map((i) => i.value as 'strategy');
-      reset.hidden = answers.length === 0;
-      if (answers.length < 3) { out.hidden = true; return; }
-      const path = recommend(answers);
-      out.querySelector('[data-result]')!.textContent = titles[path];
-      out.querySelector<HTMLAnchorElement>('[data-go]')!.href = `#path-${path}`;
-      out.hidden = false;
-    });
-    form.addEventListener('submit', (e) => e.preventDefault());
-    form.addEventListener('reset', () => { out.hidden = true; reset.hidden = true; });
-  }
-</script>
+</div>
 
 <style>
 .acc{color:var(--accent)}
@@ -54,9 +39,7 @@ const titles = Object.fromEntries(['strategy', 'launch', 'custom'].map((id) => [
 .finder label{display:flex;gap:10px;align-items:flex-start;font-size:15.5px;line-height:1.4;cursor:pointer;min-height:32px}
 .finder input{margin:3px 0 0;accent-color:var(--accent);width:16px;height:16px;flex:none}
 .finder-out{grid-column:1 / -1;display:flex;flex-direction:column;gap:14px}
-.finder-result{margin:0;padding:14px 0 14px 18px;border-left:3px solid var(--accent);font-size:18px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
-.finder-result[hidden]{display:none}
+.finder-result{display:none;margin:0;padding:14px 0 14px 18px;border-left:3px solid var(--accent);font-size:18px;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
 .finder-result strong{font-family:var(--display);font-size:22px}
-.finder button[hidden]{display:none}
 @media (max-width:900px){.finder{grid-template-columns:1fr}}
 </style>

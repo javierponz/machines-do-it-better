@@ -56,8 +56,8 @@ const GH = 'https://github.com/javierponz/';
       <h2 class="h2" id="not-h">{a.notH2}</h2>
       <ul class="not">{a.not.map((x) => <li>{x}</li>)}</ul>
       <div class="row cta">
-        <a class="btn btn-ink" href={`${pathFor(lang, 'home')}#${lang === 'es' ? 'caminos' : 'paths'}`}>{a.paths} <span aria-hidden="true">→</span></a>
-        <SubscribeLink lang={lang} access ghost />
+        <SubscribeLink lang={lang} />
+        <a class="quiet" href={`${pathFor(lang, 'home')}#${lang === 'es' ? 'caminos' : 'paths'}`}>{a.paths} <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </div>

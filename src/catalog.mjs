@@ -41,7 +41,7 @@ export const products = [
 ];
 
 /**
- * How a session goes (home, "Cómo funciona"), with who does each step. Bookings are not open, so the steps that
+ * How a session goes (/productos/#sesion), with who does each step. Bookings are not open, so the steps that
  * need them are "building"; first-line support by an agent is true today (Javier, 2026-11-14).
  * who: 'you' | 'person' | 'agent' | 'agent+person'.
  * @type {{ id: string, who: 'you' | 'person' | 'agent' | 'agent+person', status: Status, evidence: string }[]}

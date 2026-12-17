@@ -2,8 +2,8 @@
 // The technical page (/productos/, /en/products/): written for an auditor. For each layer what it is, what it is
 // responsible for, what it is made of today (with the evidence path), what it does not do and its status; one
 // data-flow figure; then the catalogue with the Stripe-ready buttons (all null today). No marketing adjectives.
-import { copy, pathFor, type Lang, type Status } from '../i18n';
-import { layers, products, STATUSES } from '../catalog.mjs';
+import { copy, type Lang, type Status, type Who } from '../i18n';
+import { layers, products, steps, STATUSES } from '../catalog.mjs';
 import Badge from './Badge.astro';
 import PathCard from './PathCard.astro';
 import LayersFigure from './LayersFigure.astro';
@@ -14,13 +14,16 @@ const { lang } = Astro.props;
 const c = copy[lang];
 const P = c.products;
 const pad = (i: number) => String(i).padStart(2, '0');
+const h = c.home;
+const session = lang === 'es' ? 'sesion' : 'session';
 ---
 <section class="hero">
   <div class="wrap hero-in">
     <p class="eyebrow">{P.eyebrow}</p>
     <h1 class="h1">{P.h1}</h1>
     <p class="sub">{P.intro}</p>
-    <dl class="legend" aria-label={P.legend}>
+    <p class="sr-only">{P.legend}</p>
+    <dl class="legend">
       {STATUSES.map((s) => (
         <div><dt><span class="badge" data-status={s}>{c.status[s as Status]}</span></dt><dd>{P.legendText[s as Status]}</dd></div>
       ))}
@@ -80,6 +83,29 @@ const pad = (i: number) => String(i).padStart(2, '0');
   </div>
 </section>
 
+<section class="sec" id={session} aria-labelledby="session-h">
+  <div class="wrap sec-grid">
+    <p class="sec-mark"><span class="no">06</span><span>{P.sessionLabel}</span></p>
+    <div class="sec-body">
+      <h2 class="h2" id="session-h">{h.howH2}</h2>
+      <p class="lede">{h.howIntro}</p>
+      <ol class="flow">
+        {steps.map((s, i) => (
+          <li>
+            <span class="flow-n" aria-hidden="true">{pad(i + 1)}</span>
+            <div><h3 class="h3">{h.steps[s.id].title}</h3><p>{h.steps[s.id].text}</p></div>
+            <dl class="flow-meta">
+              <div><dt>{c.whoLabel}</dt><dd>{c.who[s.who as Who]}</dd></div>
+              <div><dt class="sr-only">{h.spec[h.spec.length - 1][0]}</dt><dd><Badge id={s.id} lang={lang} /></dd></div>
+            </dl>
+          </li>
+        ))}
+      </ol>
+      <p class="today">{h.today}</p>
+    </div>
+  </div>
+</section>
+
 <style>
 .legend{margin:4px 0 0;display:flex;flex-direction:column;gap:8px}
 .legend div{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
@@ -96,6 +122,16 @@ const pad = (i: number) => String(i).padStart(2, '0');
 .cards{margin-top:32px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .how-h{margin-top:48px}
 .how{margin:10px 0 0;font-size:16px;color:var(--ink-2);max-width:720px}
+.flow{list-style:none;margin:40px 0 0;padding:0;border-top:1px solid var(--hair)}
+.flow li{display:grid;grid-template-columns:56px minmax(0,1fr) 200px;gap:8px 24px;padding:20px 0;border-bottom:1px solid var(--line)}
+.flow-n{font-family:var(--mono);font-size:13px;color:var(--accent);padding-top:3px}
+.flow p{margin:6px 0 0;font-size:16px;color:var(--ink-2);max-width:620px}
+.flow-meta{margin:0;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.flow-meta div{display:flex;gap:8px;align-items:baseline}
+.flow-meta dt{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.flow-meta dd{margin:0;font-family:var(--mono);font-size:13px}
+.today{margin:28px 0 0;padding:4px 0 4px 18px;border-left:3px solid var(--accent);font-size:16px;max-width:720px}
 @media (max-width:900px){.cards{grid-template-columns:1fr}.sheet div{grid-template-columns:1fr;gap:4px}}
+@media (max-width:760px){.flow li{grid-template-columns:40px minmax(0,1fr)}.flow-meta{grid-column:2;flex-direction:row;flex-wrap:wrap;gap:8px 16px;align-items:center}}
 @media (max-width:600px){.legend dt{min-width:140px}}
 </style>

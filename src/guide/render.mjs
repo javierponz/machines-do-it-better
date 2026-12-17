@@ -24,12 +24,12 @@ export function facts(g) {
   return { steps: g.steps.length, tools: g.tools.length, handsOn, reading: Math.ceil(words(readable(g)) / WPM) };
 }
 
-export const duration = (min) => {
+const duration = (min) => {
   const h = Math.floor(min / 60), m = min % 60;
   return h ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min`;
 };
 
-export const editionLabel = (g) =>
+const editionLabel = (g) =>
   new Intl.DateTimeFormat(g.lang === 'es' ? 'es-ES' : 'en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
     .format(new Date(`${g.edition}-01T00:00:00Z`));
 

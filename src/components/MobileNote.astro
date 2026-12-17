@@ -1,15 +1,17 @@
 ---
 // The official Hermes Agent phone app (src/lib/advisor.mjs MOBILE): a dated, cited fact, never an affiliation.
-import { copy, type Lang } from '../i18n';
+// With `next`, it links to the three steps for someone who already has the app (/apunta-tu-agente/#app).
+import { copy, pathFor, type Lang } from '../i18n';
 import { MOBILE } from '../lib/advisor.mjs';
 import { dateLabel } from '../guide/render.mjs';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+interface Props { lang: Lang; next?: boolean }
+const { lang, next = false } = Astro.props;
 const c = copy[lang];
 ---
 <aside class="mobile" aria-label={c.mobile.short}>
   <p class="label">{c.mobile.short}</p>
   <p>{c.mobile.fact}</p>
+  {next && <p><a class="quiet" href={`${pathFor(lang, 'point')}#app`}>{c.mobile.next} <span aria-hidden="true">→</span></a></p>}
   <p class="mobile-src">{c.mobile.sources}: {MOBILE.sources.map((s, i) => <>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noopener">{s.label}<span class="sr-only"> {c.newTab}</span></a></>)} ({dateLabel(lang, MOBILE.date)}). {c.mobile.note}</p>
 </aside>
 <style>

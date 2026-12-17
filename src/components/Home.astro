@@ -1,21 +1,19 @@
 ---
-// The home page, modelled on the 1:1-session offer chosen on 2026-12-07: hero (problem first), the three paths,
-// the free tools (point your agent, the infra advisor, the wiki; 2026-12-17), why work with Javier (plus public code instead of reviews), how a session goes, the path finder, what you leave
-// with, the layers, who it is for, and a closing call to action; the layout adds the subscribe block.
-// Copy in src/i18n.ts, statuses in src/catalog.mjs, "from" prices in src/lib/currency.mjs.
-import { copy, pathFor, type Lang, type Who } from '../i18n';
-import { layers, steps } from '../catalog.mjs';
+// The home page, modelled on the 1:1-session offer chosen on 2026-12-07: hero (problem first), the three paths
+// (with links to how a session goes and to the layers, which live on /productos/ since 2026-12-17), the free tools
+// (point your agent, the infra advisor, the wiki), why work with Javier (plus public code instead of reviews), the
+// path finder, what you leave with and who it is for; the layout adds the newsletter block. One primary action:
+// subscribe to the newsletter. Copy in src/i18n.ts, statuses in src/catalog.mjs, "from" prices in src/lib/currency.mjs.
+import { copy, pathFor, type Lang } from '../i18n';
 import { guides, fill } from '../guide/render.mjs';
 import Badge from './Badge.astro';
 import SubscribeLink from './SubscribeLink.astro';
 import HeroFigure from './HeroFigure.astro';
 import RoutingFigure from './RoutingFigure.astro';
-import LayersFigure from './LayersFigure.astro';
 import PathCard from './PathCard.astro';
 import PathFinder from './PathFinder.astro';
 import MobileNote from './MobileNote.astro';
-import { BRIEF } from '../routes.mjs';
-import { SITE } from '../site';
+import AgentLine from './AgentLine.astro';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -24,10 +22,9 @@ const h = c.home;
 const g = guides[lang];
 const pad = (i: number) => String(i + 1).padStart(2, '0');
 const es = lang === 'es';
-const id = { paths: es ? 'caminos' : 'paths', how: es ? 'como-funciona' : 'how-it-works', finder: es ? 'encuentra-tu-camino' : 'find-your-path' };
+const id = { paths: es ? 'caminos' : 'paths', finder: es ? 'encuentra-tu-camino' : 'find-your-path', session: es ? 'sesion' : 'session' };
 const GH = 'https://github.com/javierponz/';
 const tools = [['point', 'brief'], ['advisor', 'advisor'], ['wiki', 'wiki']] as const;
-const line = c.point.line.replace('{url}', new URL(BRIEF[lang], SITE).href);
 ---
 <section class="home-hero">
   <div class="wrap hero-grid">
@@ -41,8 +38,8 @@ const line = c.point.line.replace('{url}', new URL(BRIEF[lang], SITE).href);
         ))}
       </dl>
       <div class="row hero-cta">
-        <a class="btn btn-ink" href={`#${id.paths}`}>{h.pathsLink} <span aria-hidden="true">↓</span></a>
-        <SubscribeLink lang={lang} access ghost />
+        <SubscribeLink lang={lang} />
+        <a class="quiet" href={`#${id.paths}`}>{h.pathsLink} <span aria-hidden="true">↓</span></a>
       </div>
     </div>
     <HeroFigure lang={lang} />
@@ -59,6 +56,10 @@ const line = c.point.line.replace('{url}', new URL(BRIEF[lang], SITE).href);
         {['strategy', 'launch', 'custom'].map((p) => <PathCard id={p} lang={lang} />)}
       </div>
       <p class="free-line"><Badge id="guide" lang={lang} /> <span>{fill(h.freeLine, g)}</span> <a class="quiet" href={pathFor(lang, 'guide')}>{h.freeCta} <span aria-hidden="true">→</span></a></p>
+      <ul class="more-links">
+        <li><a class="quiet" href={`${pathFor(lang, 'products')}#${id.session}`}>{h.sessionLink} <span aria-hidden="true">→</span></a></li>
+        <li><a class="quiet" href={pathFor(lang, 'products')}>{h.insideLink} <span aria-hidden="true">→</span></a></li>
+      </ul>
     </div>
   </div>
 </section>
@@ -75,12 +76,12 @@ const line = c.point.line.replace('{url}', new URL(BRIEF[lang], SITE).href);
             <Badge id={item} lang={lang} />
             <h3 class="h3"><a href={pathFor(lang, page)}>{h.tools[page].title}</a></h3>
             <p>{h.tools[page].text}</p>
-            {page === 'point' && <code class="tool-line">{line}</code>}
+            {page === 'point' && <AgentLine lang={lang} small />}
             <a class="quiet" href={pathFor(lang, page)}>{h.tools[page].cta} <span aria-hidden="true">→</span></a>
           </li>
         ))}
       </ul>
-      <MobileNote lang={lang} />
+      <MobileNote lang={lang} next />
     </div>
   </div>
 </section>
@@ -107,32 +108,9 @@ const line = c.point.line.replace('{url}', new URL(BRIEF[lang], SITE).href);
   </div>
 </section>
 
-<section class="sec" id={id.how} aria-labelledby="how-h">
-  <div class="wrap sec-grid">
-    <p class="sec-mark"><span class="no">04</span><span>{h.howLabel}</span></p>
-    <div class="sec-body">
-      <h2 class="h2" id="how-h">{h.howH2}</h2>
-      <p class="lede">{h.howIntro}</p>
-      <ol class="flow">
-        {steps.map((s, i) => (
-          <li>
-            <span class="flow-n" aria-hidden="true">{pad(i)}</span>
-            <div><h3 class="h3">{h.steps[s.id].title}</h3><p>{h.steps[s.id].text}</p></div>
-            <dl class="flow-meta">
-              <div><dt>{c.whoLabel}</dt><dd>{c.who[s.who as Who]}</dd></div>
-              <div><dt class="sr-only">{h.spec[h.spec.length - 1][0]}</dt><dd><Badge id={s.id} lang={lang} /></dd></div>
-            </dl>
-          </li>
-        ))}
-      </ol>
-      <p class="today">{h.today}</p>
-    </div>
-  </div>
-</section>
-
 <section class="sec" id={id.finder} aria-labelledby="finder-h">
   <div class="wrap sec-grid">
-    <p class="sec-mark"><span class="no">05</span><span>{h.finderLabel}</span></p>
+    <p class="sec-mark"><span class="no">04</span><span>{h.finderLabel}</span></p>
     <div class="sec-body">
       <h2 class="h2" id="finder-h">{h.finderH2}</h2>
       <p class="lede">{h.finderIntro}</p>
@@ -143,7 +121,7 @@ const line = c.point.line.replace('{url}', new URL(BRIEF[lang], SITE).href);
 
 <section class="sec" aria-labelledby="get-h">
   <div class="wrap sec-grid">
-    <p class="sec-mark"><span class="no">06</span><span>{h.getLabel}</span></p>
+    <p class="sec-mark"><span class="no">05</span><span>{h.getLabel}</span></p>
     <div class="sec-body">
       <h2 class="h2" id="get-h">{h.getH2}</h2>
       <ol class="get">
@@ -165,31 +143,9 @@ const line = c.point.line.replace('{url}', new URL(BRIEF[lang], SITE).href);
   </div>
 </section>
 
-<section class="sec" aria-labelledby="inside-h">
-  <div class="wrap sec-grid">
-    <p class="sec-mark"><span class="no">07</span><span>{h.insideLabel}</span></p>
-    <div class="sec-body">
-      <h2 class="h2" id="inside-h">{h.insideH2}</h2>
-      <p class="lede">{h.insideText}</p>
-      <div class="inside-fig"><LayersFigure lang={lang} /></div>
-      <ul class="layers">
-        {layers.map((l, i) => (
-          <li>
-            <span class="mono-line">{pad(i)}</span>
-            <a href={`${pathFor(lang, 'products')}#${l.id}`} class="layer-name">{l.name}</a>
-            <span class="layer-d">{c.products.layers[l.id].descriptor}</span>
-            <Badge id={l.id} lang={lang} />
-          </li>
-        ))}
-      </ul>
-      <p><a class="quiet" href={pathFor(lang, 'products')}>{h.insideMore} <span aria-hidden="true">→</span></a></p>
-    </div>
-  </div>
-</section>
-
 <section class="sec" aria-labelledby="fit-h">
   <div class="wrap sec-grid">
-    <p class="sec-mark"><span class="no">08</span><span>{h.fitLabel}</span></p>
+    <p class="sec-mark"><span class="no">06</span><span>{h.fitLabel}</span></p>
     <div class="sec-body">
       <h2 class="h2" id="fit-h">{h.fitH2}</h2>
       <div class="fit">
@@ -197,15 +153,7 @@ const line = c.point.line.replace('{url}', new URL(BRIEF[lang], SITE).href);
         <div class="fit-no"><p class="label">{h.fitNo}</p><ul>{h.notFit.map((x) => <li>{x}</li>)}</ul></div>
       </div>
       <p class="note">{h.disclaimer}</p>
-      <div class="end">
-        <p class="label">{h.endLabel}</p>
-        <h2 class="h2">{h.endH2}</h2>
-        <p>{h.endText}</p>
-        <div class="row">
-          <a class="btn btn-ink" href={`#${id.paths}`}>{h.endPaths} <span aria-hidden="true">↑</span></a>
-          <SubscribeLink lang={lang} access ghost />
-        </div>
-      </div>
+      <p class="end"><a class="quiet" href={`#${id.paths}`}>{h.endPaths} <span aria-hidden="true">↑</span></a></p>
     </div>
   </div>
 </section>
@@ -231,29 +179,12 @@ const line = c.point.line.replace('{url}', new URL(BRIEF[lang], SITE).href);
 .get-body .example{margin-top:14px;padding:10px 0 0;border-top:1px dashed var(--line);font-size:15.5px;color:var(--ink)}
 .get-body .example .label{display:block;margin-bottom:4px}
 
-.flow{list-style:none;margin:40px 0 0;padding:0;border-top:1px solid var(--hair);counter-reset:f}
-.flow li{display:grid;grid-template-columns:56px minmax(0,1fr) 200px;gap:8px 24px;padding:20px 0;border-bottom:1px solid var(--line)}
-.flow-n{font-family:var(--mono);font-size:13px;color:var(--accent);padding-top:3px}
-.flow p{margin:6px 0 0;font-size:16px;color:var(--ink-2);max-width:620px}
-.flow-meta{margin:0;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
-.flow-meta div{display:flex;gap:8px;align-items:baseline}
-.flow-meta dt{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
-.flow-meta dd{margin:0;font-family:var(--mono);font-size:13px}
-.today{margin:28px 0 0;padding:4px 0 4px 18px;border-left:3px solid var(--accent);font-size:16px;max-width:720px}
-
-
-.inside-fig{margin:32px 0 8px}
-.layers{list-style:none;margin:24px 0 20px;padding:0;border-top:1px solid var(--hair)}
-.layers li{display:grid;grid-template-columns:40px 130px minmax(0,1fr) auto;gap:8px 20px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line)}
-.layer-name{font-family:var(--display);font-weight:700;font-size:22px;text-decoration:none}
-.layer-d{font-size:15.5px;color:var(--ink-2)}
-
 .paths{margin-top:32px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
+.more-links{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 28px}
 .tools{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.tools li{border:1px solid var(--hair);padding:20px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.tools li{border:1px solid var(--hair);padding:20px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;min-width:0}
 .tools .h3 a{text-decoration:none}
 .tools p{margin:0;font-size:16px;color:var(--ink-2)}
-.tool-line{font-size:13.5px;line-height:1.5;padding:8px 10px;display:block}
 .tools .quiet{margin-top:auto}
 .free-line{margin:24px 0 0;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;font-size:16px;color:var(--ink-2)}
 
@@ -274,9 +205,7 @@ const line = c.point.line.replace('{url}', new URL(BRIEF[lang], SITE).href);
 .fit-yes li::marker{content:'+  ';font-family:var(--mono);color:var(--accent)}
 .fit-no li::marker{content:'–  ';font-family:var(--mono);color:var(--muted)}
 .fit-no ul{color:var(--ink-2)}
-.end{margin-top:56px;padding:28px 0 0;border-top:3px solid var(--ink);display:flex;flex-direction:column;gap:16px;align-items:flex-start}
-.end .h2{max-width:20ch}
-.end p{margin:0;font-size:17px;max-width:640px}
+.end{margin:28px 0 0}
 
 @media (max-width:1100px){.paths,.tools{grid-template-columns:1fr;max-width:620px}}
 @media (max-width:1000px){
@@ -284,19 +213,15 @@ const line = c.point.line.replace('{url}', new URL(BRIEF[lang], SITE).href);
   .get li{grid-template-columns:1fr}
 }
 @media (max-width:760px){
-  .flow li{grid-template-columns:40px minmax(0,1fr)}
-  .flow-meta{grid-column:2;flex-direction:row;flex-wrap:wrap;gap:8px 16px;align-items:center}
   .why{grid-template-columns:1fr}
   .fit{grid-template-columns:1fr}
-  .layers li{grid-template-columns:32px minmax(0,1fr) auto}
-  .layer-d{grid-column:2 / -1}
 }
 @media (max-width:600px){
   .hero-grid{padding-top:32px;padding-bottom:40px}
   .spec div{grid-template-columns:1fr;gap:2px}
   .hero-cta{order:1}
   .spec{order:2}
-  .home-hero .row > :global(.btn),.end .row > :global(.btn){flex:1 1 100%}
+  .home-hero .row > :global(.btn){flex:1 1 100%}
   .receipts li{grid-template-columns:1fr;gap:2px}
 }
 </style>

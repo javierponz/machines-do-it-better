@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Home from '../../components/Home.astro';
 import { copy } from '../../i18n';
+import { finderCss } from '../../lib/quiz.mjs';
 const c = copy.en;
 ---
-<Layout lang="en" page="home" title={c.home.title} description={c.home.description}><Home lang="en" /></Layout>
+<Layout lang="en" page="home" title={c.home.title} description={c.home.description}><style slot="head" is:inline set:html={finderCss()} /><Home lang="en" /></Layout>

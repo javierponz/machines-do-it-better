@@ -3,14 +3,14 @@
 // after the first screen that explains the value. One primary action, one quiet link.
 import { copy, pathFor, type Lang } from '../i18n';
 import SubscribeLink from './SubscribeLink.astro';
-interface Props { lang: Lang; access?: boolean; inline?: string }
-const { lang, access = false, inline } = Astro.props;
+interface Props { lang: Lang; inline?: string }
+const { lang, inline } = Astro.props;
 const c = copy[lang].letter;
 ---
 {inline ? (
   <aside class="nl-inline" aria-label={c.blockLabel}>
     <p>{inline}</p>
-    <SubscribeLink lang={lang} access={access} />
+    <SubscribeLink lang={lang} />
   </aside>
 ) : (
   <section class="nl-end" aria-labelledby="nl-end-h">
@@ -20,7 +20,7 @@ const c = copy[lang].letter;
         <h2 class="h2" id="nl-end-h">{c.blockH2}</h2>
         <p class="lede">{c.blockText}</p>
         <div class="row">
-          <SubscribeLink lang={lang} access={access} />
+          <SubscribeLink lang={lang} />
           <a class="quiet" href={pathFor(lang, 'newsletter')}>{c.more} <span aria-hidden="true">→</span></a>
         </div>
       </div>

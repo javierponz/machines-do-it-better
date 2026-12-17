@@ -4,14 +4,14 @@
 and the choice of model in their name, on their own machine or their own cloud. This repo is its public website.
 
 - **Home**: "No puedes pegar los datos de tus clientes en ChatGPT." Three paths (Strategy, Launch, Custom) with depth
-  and a "from" price in the visitor's currency, why work with Javier (public repos instead of reviews), how a session
-  goes (each step with its status and who does it), a three-question path finder, the layers, and who it is for.
+  and a "from" price in the visitor's currency, the three free tools, why work with Javier (public repos instead of
+  reviews), a three-question path finder, and who it is for. How a session goes and the layers live on Inside.
 - **About** (`/sobre/`, `/en/about/`): who runs the sessions, and what he is not.
 - **Inside** (`/productos/`, `/en/products/`): the technical sheet. Four layers, **Plano**, **Forja**, **Guardia**
   and **Puente**, each with what it is made of today, what it does not do and its status; then the paths.
 - **Manifesto** (`/manifiesto/`, `/en/manifesto/`): machines first within limits, and what MDIB will not do.
 - **Free guide** (`/guia/`, `/en/guide/`): "You don't need to code", on the web, as a PDF and as Markdown "for your agent".
-- **Newsletter** (`/newsletter/`): also the access list that announces when bookings open; a plain link to Beehiiv.
+- **Newsletter** (`/newsletter/`): written by Javier; it also announces when bookings open; a plain link to Beehiiv.
 
 **Live:** https://mdib.technoir.cloud · **Status:** bookings not open yet, no paying clients.
 

@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Advisor from '../components/Advisor.astro';
 import { copy } from '../i18n';
+import { advisorCss } from '../lib/quiz.mjs';
 const c = copy.es;
 ---
-<Layout lang="es" page="advisor" title={c.advisor.title} description={c.advisor.description}><Advisor lang="es" /></Layout>
+<Layout lang="es" page="advisor" title={c.advisor.title} description={c.advisor.description}><style slot="head" is:inline set:html={advisorCss()} /><Advisor lang="es" /></Layout>

@@ -13,7 +13,7 @@ export default {
     ],
   },
   en: {
-    title: 'Short memory and scheduled tasks: two things that surprise people',
+    title: 'Short memory and scheduled tasks: two common surprises',
     summary: 'Hermes’s memory is short on purpose, and scheduled tasks only run while the gateway is on.',
     body: [
       '`~/.hermes/SOUL.md` sets the tone and way of speaking. Memory lives in `~/.hermes/memories/`: `USER.md` about you and `MEMORY.md` for the agent’s own notes.',

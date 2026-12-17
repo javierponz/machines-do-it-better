@@ -77,7 +77,7 @@ export default {
     {
       title: 'Decide dónde vive',
       do:
-        'Tres opciones. Tu propio ordenador: 0 €, pero el agente solo trabaja mientras está encendido y despierto (Hermes funciona en Mac con Apple Silicon, Linux, Windows y WSL2). Un servidor pequeño alquilado, por ejemplo en Hetzner Cloud, cuyo plan CX23 (2 vCPU, 4 GB de RAM, 40 GB de disco) figuraba a 5,99 € al mes sin IVA: está siempre encendido, pero lo mantienes tú. O un servicio gestionado: el plan Plus de Nous Portal cuesta 20 USD al mes e incluye un agente en la nube con 4 GB de RAM y 25 GB de disco; te ahorras el mantenimiento del servidor a cambio de depender de su cuenta.',
+        'Tres opciones. Tu propio ordenador: 0 €, pero el agente solo trabaja mientras está encendido y despierto (Hermes funciona en Mac con Apple Silicon, Linux, Windows y WSL2). Un servidor pequeño alquilado, por ejemplo en Hetzner Cloud, cuyo plan CX23 (4 GB de RAM, 40 GB de disco) figuraba a 5,99 € al mes sin IVA: está siempre encendido, pero lo mantienes tú. O un servicio gestionado, Hermes Cloud (Nous Portal): su plan Plus cuesta 20 USD al mes e incluye un agente en la nube con 4 GB de RAM y 25 GB de disco; te ahorras el mantenimiento del servidor a cambio de depender de su cuenta.',
       why:
         'El sitio decide quién puede apagarlo, quién tiene tus datos y cuánto mantenimiento te toca. No hay una opción mejor: hay una que encaja con tu tarea.',
       exercise: {
@@ -195,9 +195,9 @@ export default {
       source: 'telegram-bots',
     },
     {
-      name: 'Nous Portal',
+      name: 'Hermes Cloud (Nous Portal)',
       url: 'https://portal.nousresearch.com',
-      for: 'Servicio gestionado: modelos y, en los planes de pago, un agente alojado en su nube.',
+      for: 'Servicio gestionado de Nous Research: modelos y, en los planes de pago, un agente alojado en su nube, Hermes Cloud.',
       cost: 'Plan gratuito con modelos gratuitos; Plus, 20 USD al mes con un agente en la nube de 4 GB de RAM y 25 GB de disco.',
       trap: 'Las claves de API siempre gastan créditos de pago por uso, no el uso incluido en el plan.',
       source: 'nous-portal',
@@ -230,7 +230,7 @@ export default {
       name: 'Hetzner Cloud',
       url: 'https://www.hetzner.com/cloud',
       for: 'Un servidor pequeño alquilado para que el agente esté siempre encendido.',
-      cost: 'CX23 (2 vCPU, 4 GB, 40 GB) a 5,99 € al mes sin IVA, con IPv4; disponibilidad variable.',
+      cost: 'CX23 (4 GB de RAM, 40 GB de disco) a 5,99 € al mes sin IVA, con IPv4. No siempre está disponible: compruébalo al contratar.',
       trap: 'El servidor es tuyo: actualizaciones, copias de seguridad y seguridad también.',
       source: 'hetzner',
     },

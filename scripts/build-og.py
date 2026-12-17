@@ -27,8 +27,8 @@ def archivo(size, weight, width):
 
 mono = ImageFont.truetype(str(FS / '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2'), 22)
 CARDS = {
-    'en': (('You can’t paste your clients’', 'data into ChatGPT.'), 'PRIVATE AI AGENTS · ACCESS LIST OPEN'),
-    'es': (('No puedes pegar los datos de', 'tus clientes en ChatGPT.'), 'AGENTES DE IA PRIVADOS · LISTA DE ACCESO ABIERTA'),
+    'en': (('You can’t paste your clients’', 'data into ChatGPT.'), 'PRIVATE AI AGENTS · 1:1 SESSIONS'),
+    'es': (('No puedes pegar los datos de', 'tus clientes en ChatGPT.'), 'AGENTES DE IA PRIVADOS · SESIONES 1:1'),
 }
 for lang, (lines, foot) in CARDS.items():
     img = Image.new('RGB', (W, H), PAPER)

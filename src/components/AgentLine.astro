@@ -1,0 +1,18 @@
+---
+// The line a visitor pastes into their own assistant (home and /apunta-tu-agente/). The URL never breaks mid-word:
+// it is one unbreakable span, and the font shrinks on narrow screens so it fits a 390 px phone.
+import { copy, type Lang } from '../i18n';
+import { BRIEF } from '../routes.mjs';
+import { SITE } from '../site';
+interface Props { lang: Lang; small?: boolean; id?: string }
+const { lang, small = false, id } = Astro.props;
+const [before, after] = copy[lang].point.line.split('{url}');
+const url = new URL(BRIEF[lang], SITE).href;
+---
+<code class:list={['agent-line', { small }]} id={id}>{before}<span class="url">{url}</span>{after}</code>
+<style>
+.agent-line{display:block;overflow-wrap:normal;word-break:normal;line-height:1.5}
+.url{white-space:nowrap}
+.small{font-size:13.5px;padding:8px 10px}
+@media (max-width:600px){.small{font-size:12.5px;padding:8px}}
+</style>

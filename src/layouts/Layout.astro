@@ -29,6 +29,8 @@ const canonical = new URL(at(lang), Astro.site);
 const ogImage = new URL(c.og, Astro.site);
 // The subscribe block closes every page, except the newsletter page (it is that page) and the 404.
 const endBlock = !noindex && page !== 'newsletter';
+// Below 1100 px only the first three links stay in the bar; the rest go in the "Más" menu, a plain <details> (no JS).
+const NAV_SHOWN = 3;
 ---
 <!doctype html>
 <html lang={c.htmlLang}>
@@ -60,6 +62,7 @@ const endBlock = !noindex && page !== 'newsletter';
 <meta name="twitter:title" content={title}>
 <meta name="twitter:description" content={description}>
 <meta name="twitter:image" content={ogImage}>
+<slot name="head" />
 <script is:inline>
   // Arm the draw-on only when it can finish: JS on, motion allowed, IntersectionObserver present.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) document.documentElement.classList.add('draw-on');
@@ -72,8 +75,17 @@ const endBlock = !noindex && page !== 'newsletter';
     <a href={pathFor(lang, 'home')} class="brand" aria-current={page === 'home' && !noindex ? 'page' : undefined}><b>MDIB</b><span>Machines Do It Better</span></a>
     <nav class="tabs" aria-label={c.nav.label}>
       <ol>{c.nav.items.map(([key, label], i) => (
-        <li><a href={pathFor(lang, key)} aria-current={key === page ? 'page' : undefined}><span class="n">{String(i + 1).padStart(2, '0')}</span>{label}</a></li>
+        <li class:list={{ extra: i >= NAV_SHOWN }}><a href={pathFor(lang, key)} aria-current={key === page ? 'page' : undefined}><span class="n">{String(i + 1).padStart(2, '0')}</span>{label}</a></li>
       ))}</ol>
+    </nav>
+    <nav class="more" aria-label={c.nav.moreNav}>
+      <details>
+        <summary>{c.nav.moreLabel}</summary>
+        <ul>
+          {c.nav.items.slice(NAV_SHOWN).map(([key, label]) => <li class="extra"><a href={pathFor(lang, key)} aria-current={key === page ? 'page' : undefined}>{label}</a></li>)}
+          {c.nav.more.map(([key, label]) => <li><a href={pathFor(lang, key)} aria-current={key === page ? 'page' : undefined}>{label}</a></li>)}
+        </ul>
+      </details>
     </nav>
     <nav class="lang" aria-label={c.nav.lang}>
       {LANGS.map((l) => (
@@ -87,7 +99,7 @@ const endBlock = !noindex && page !== 'newsletter';
   <slot />
 </main>
 
-{endBlock && <NewsletterBlock lang={lang} access={page === 'home'} />}
+{endBlock && <NewsletterBlock lang={lang} />}
 
 <footer>
   <div class="wrap foot">
@@ -193,17 +205,29 @@ header.top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom
 .tabs a:hover{border-bottom-color:var(--accent);color:var(--ink)}
 .tabs a[aria-current=page]{border-bottom-color:var(--ink)}
 .tabs .n{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.more{position:relative}
+.more summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:10px;cursor:pointer;list-style:none;font-size:14.5px;font-weight:500;white-space:nowrap}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.more details[open] summary::after{transform:translateY(1px) rotate(-135deg)}
+.more ul{position:absolute;right:0;top:100%;z-index:6;margin:0;padding:6px 0;list-style:none;min-width:200px;background:var(--paper);border:1px solid var(--ink)}
+.more a{display:block;padding:10px 16px;text-decoration:none;font-size:15px;font-weight:500}
+.more a[aria-current=page]{text-decoration:underline}
+.more .extra{display:none}
 .lang{display:flex;border:1px solid var(--ink);font-family:var(--mono);font-size:12px}
 .lang a{padding:4px 8px;min-height:32px;min-width:40px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;letter-spacing:.06em}
 .lang a[aria-current]{background:var(--ink);color:var(--paper)}
+@media (max-width:1240px){.brand span{display:none}}
+@media (max-width:1100px){.tabs .extra{display:none}.more .extra{display:block}}
 @media (max-width:900px){
-  .bar{flex-wrap:wrap;padding-top:10px}
-  .lang{margin-left:auto}
-  .tabs{order:3;flex-basis:100%;margin-left:-10px}
+  .bar{flex-wrap:wrap;padding-top:6px;gap:0 8px}
+  .more{margin-left:auto}
+  .tabs{order:3;flex-basis:100%;margin-left:-8px;overflow:visible}
+  .tabs a{padding:8px}
   header.top{position:static}
   [id]{scroll-margin-top:16px}
 }
-@media (max-width:480px){.brand span{display:none}}
+@media (max-width:600px){.tabs .n{display:none}}
 
 /* Dossier sections: a hairline, a number and a label in the margin column, the content on the grid. */
 .sec{padding-top:72px;padding-bottom:88px;border-top:1px solid var(--hair)}

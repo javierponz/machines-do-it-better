@@ -28,7 +28,7 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
             <span class="t-n" aria-hidden="true">{pad(i)}</span>
             <div><h2 class="h3">{bold}</h2><p>{text}</p></div>
           </li>
-          {i === 2 && <li class="t-inline"><NewsletterBlock lang={lang} access inline={c.letter.inlineManifesto} /></li>}
+          {i === 2 && <li class="t-inline"><NewsletterBlock lang={lang} inline={c.letter.inlineManifesto} /></li>}
         </>
       ))}
     </ol>

@@ -2,7 +2,7 @@
 // tests can import it. Spanish (Spain) is the default at /, English lives under /en/.
 export const LANGS = /** @type {const} */ (['es', 'en']);
 
-export const SLUGS = {
+const SLUGS = {
   es: { home: '', about: 'sobre/', manifesto: 'manifiesto/', products: 'productos/', guide: 'guia/', newsletter: 'newsletter/', legal: 'legal/',
     advisor: 'donde-vive/', point: 'apunta-tu-agente/', wiki: 'wiki/' },
   en: { home: '', about: 'about/', manifesto: 'manifesto/', products: 'products/', guide: 'guide/', newsletter: 'newsletter/', legal: 'legal/',

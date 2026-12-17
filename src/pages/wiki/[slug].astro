@@ -6,4 +6,4 @@ import { wikiPath } from '../../routes.mjs';
 export const getStaticPaths = () => entries.map((e) => ({ params: { slug: e.slug }, props: { e } }));
 const { e } = Astro.props;
 ---
-<Layout lang="es" page="wiki" paths={{ es: wikiPath('es', e.slug), en: wikiPath('en', e.slug) }} title={`${e.es.title} · Wiki MDIB`} description={e.es.summary}><Wiki lang="es" slug={e.slug} /></Layout>
+<Layout lang="es" page="wiki" paths={{ es: wikiPath('es', e.slug), en: wikiPath('en', e.slug) }} title={`${e.es.title} · MDIB`} description={e.es.summary}><Wiki lang="es" slug={e.slug} /></Layout>

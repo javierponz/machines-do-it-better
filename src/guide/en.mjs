@@ -74,7 +74,7 @@ export default {
     {
       title: 'Decide where it lives',
       do:
-        'Three options. Your own computer: €0, but the agent only works while it is on and awake (Hermes runs on Apple Silicon Macs, Linux, Windows and WSL2). A small rented server, for example on Hetzner Cloud, whose CX23 plan (2 vCPU, 4 GB RAM, 40 GB disk) was listed at €5.99 a month excluding VAT: always on, but you maintain it. Or a managed service: Nous Portal’s Plus plan costs 20 USD a month and includes a cloud agent with 4 GB RAM and 25 GB disk; you skip server upkeep in exchange for depending on their account.',
+        'Three options. Your own computer: €0, but the agent only works while it is on and awake (Hermes runs on Apple Silicon Macs, Linux, Windows and WSL2). A small rented server, for example on Hetzner Cloud, whose CX23 plan (4 GB RAM, 40 GB disk) was listed at €5.99 a month excluding VAT: always on, but you maintain it. Or a managed service, Hermes Cloud (Nous Portal): its Plus plan costs 20 USD a month and includes a cloud agent with 4 GB RAM and 25 GB disk; you skip server upkeep in exchange for depending on their account.',
       why:
         'Where it lives decides who can switch it off, who holds your data and how much upkeep falls on you. There is no best option: there is the one that fits your task.',
       exercise: {
@@ -192,9 +192,9 @@ export default {
       source: 'telegram-bots',
     },
     {
-      name: 'Nous Portal',
+      name: 'Hermes Cloud (Nous Portal)',
       url: 'https://portal.nousresearch.com',
-      for: 'Managed service: models and, on paid plans, an agent hosted in their cloud.',
+      for: 'Nous Research’s managed service: models and, on paid plans, an agent hosted in their cloud, Hermes Cloud.',
       cost: 'Free plan with free models; Plus, 20 USD a month with a cloud agent of 4 GB RAM and 25 GB disk.',
       trap: 'API keys always spend pay-as-you-go credits, not the usage included in the plan.',
       source: 'nous-portal',
@@ -227,7 +227,7 @@ export default {
       name: 'Hetzner Cloud',
       url: 'https://www.hetzner.com/cloud',
       for: 'A small rented server so the agent is always on.',
-      cost: 'CX23 (2 vCPU, 4 GB, 40 GB) at €5.99 a month excluding VAT, IPv4 included; availability varies.',
+      cost: 'CX23 (4 GB RAM, 40 GB disk) at €5.99 a month excluding VAT, IPv4 included. Not always available: check when you order.',
       trap: 'The server is yours: updates, backups and security too.',
       source: 'hetzner',
     },
