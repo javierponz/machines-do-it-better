@@ -1,0 +1,63 @@
+# Copy of javierponz/syl-scripts merge-danger.yml: this repo is public, so it cannot call a private repo workflow.
+# Reusable: label + comment a PR with a merge-danger level from the changed paths.
+# Caller: jobs.danger.uses: javierponz/syl-scripts/.github/workflows/merge-danger.yml@main
+#         with permissions: contents: read, pull-requests: write, issues: write
+name: merge-danger
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  danger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            if (!pr) { core.info('not a pull_request event'); return; }
+            const { owner, repo } = context.repo;
+            const files = await github.paginate(github.rest.pulls.listFiles, { owner, repo, pull_number: pr.number, per_page: 100 });
+            const HIGH = [
+              [/(^|\/)(deploy|deployment|migrations?|auth|secrets?)(\/|$)/i, 'deploy/migrations/auth/secrets'],
+              [/(^|\/)(Dockerfile[^/]*|docker-compose[^/]*|nginx\.conf|fly\.toml|DEPLOYMENT\.md)$/i, 'deploy config'],
+              [/^\.github\//, 'CI / workflows'],
+              [/(^|\/)\.env(\.|$)|\.(pem|key)$|(^|\/)(auth\.json|\.gitleaks\.toml)$|secret|credential|token/i, 'secrets / env'],
+              [/(^|\/)(auth|login|session)[^/]*\.(py|ts|tsx|js|mjs)$/i, 'auth code'],
+              [/^(public|content|site|distribution)\//i, 'public content'],
+              [/(^|\/)index\.html$/i, 'public content'],
+            ];
+            const LOW = [/^docs?\//i, /\.(md|txt|rst)$/i, /(^|\/)(tests?|__tests__|spec)\//i, /(^|\/)(test_[^/]*|[^/]*\.(test|spec)\.[a-z]+)$/i, /^(LICENSE|\.gitignore|CHANGELOG[^/]*)$/];
+            let level = 'LOW'; const reasons = new Map();
+            for (const f of files) {
+              const p = f.filename;
+              const hit = HIGH.find(([re]) => re.test(p));
+              if (hit) { level = 'HIGH'; reasons.set(p, hit[1]); continue; }
+              if (!LOW.some(re => re.test(p))) { if (level !== 'HIGH') level = 'MEDIUM'; reasons.set(p, 'source / other'); }
+            }
+            const colors = { HIGH: 'B60205', MEDIUM: 'FBCA04', LOW: '0E8A16' };
+            const label = `danger:${level.toLowerCase()}`;
+            for (const [l, c] of Object.entries(colors)) {
+              const name = `danger:${l.toLowerCase()}`;
+              try { await github.rest.issues.createLabel({ owner, repo, name, color: c, description: `Merge danger ${l}` }); } catch (e) { if (e.status !== 422) throw e; }
+            }
+            for (const l of Object.keys(colors)) {
+              const name = `danger:${l.toLowerCase()}`;
+              if (name !== label) { try { await github.rest.issues.removeLabel({ owner, repo, issue_number: pr.number, name }); } catch (e) { if (e.status !== 404) throw e; } }
+            }
+            await github.rest.issues.addLabels({ owner, repo, issue_number: pr.number, labels: [label] });
+            const marker = '<!-- merge-danger -->';
+            const shown = [...reasons.entries()].filter(([, r]) => level === 'HIGH' ? r !== 'source / other' : true).slice(0, 15);
+            const advice = { HIGH: 'Touches deploy/CI/secrets/auth/migrations/public content. Read the diff before merging.', MEDIUM: 'Source change. Merge after green CI.', LOW: 'Docs/tests only. Merge after green CI.' }[level];
+            let body = `${marker}\n**Merge danger: ${level}** (${files.length} file${files.length === 1 ? '' : 's'})\n\n${advice}\n`;
+            if (shown.length) body += '\n| Path | Why |\n|---|---|\n' + shown.map(([p, r]) => `| \`${p}\` | ${r} |`).join('\n') + '\n';
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: pr.number, per_page: 100 });
+            const mine = comments.find(c => c.body && c.body.startsWith(marker));
+            if (mine) await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body });
+            core.info(`level=${level}`);
