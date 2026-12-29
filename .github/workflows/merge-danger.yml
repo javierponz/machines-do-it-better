@@ -1,5 +1,5 @@
 # Copy of javierponz/syl-scripts merge-danger.yml: this repo is public, so it cannot call a private repo workflow.
-# Reusable: label + comment a PR with a merge-danger level from the changed paths.
+# Reusable: label a PR (details in the job summary) with a merge-danger level from the changed paths.
 # Caller: jobs.danger.uses: javierponz/syl-scripts/.github/workflows/merge-danger.yml@main
 #         with permissions: contents: read, pull-requests: write, issues: write
 name: merge-danger
@@ -51,13 +51,10 @@ jobs:
               if (name !== label) { try { await github.rest.issues.removeLabel({ owner, repo, issue_number: pr.number, name }); } catch (e) { if (e.status !== 404) throw e; } }
             }
             await github.rest.issues.addLabels({ owner, repo, issue_number: pr.number, labels: [label] });
-            const marker = '<!-- merge-danger -->';
             const shown = [...reasons.entries()].filter(([, r]) => level === 'HIGH' ? r !== 'source / other' : true).slice(0, 15);
             const advice = { HIGH: 'Touches deploy/CI/secrets/auth/migrations/public content. Read the diff before merging.', MEDIUM: 'Source change. Merge after green CI.', LOW: 'Docs/tests only. Merge after green CI.' }[level];
-            let body = `${marker}\n**Merge danger: ${level}** (${files.length} file${files.length === 1 ? '' : 's'})\n\n${advice}\n`;
+            let body = `**Merge danger: ${level}** (${files.length} file${files.length === 1 ? '' : 's'})\n\n${advice}\n`;
             if (shown.length) body += '\n| Path | Why |\n|---|---|\n' + shown.map(([p, r]) => `| \`${p}\` | ${r} |`).join('\n') + '\n';
-            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: pr.number, per_page: 100 });
-            const mine = comments.find(c => c.body && c.body.startsWith(marker));
-            if (mine) await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
-            else await github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body });
+            // Job summary, not a PR comment: every comment sends an email.
+            await core.summary.addRaw(body).write();
             core.info(`level=${level}`);
